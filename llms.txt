@@ -1,0 +1,19 @@
+# PayPilot
+
+PayPilot is a personal finance tracker app for people in India and the UAE, made by AppGenie (https://appgenie.in). It tracks autopays, subscriptions, everyday spending, money lent and borrowed, and loans, in multiple currencies (AED, INR and more). It can capture spending from bank SMS and notifications, and stores data locally first with encrypted sync.
+
+## Free tools
+- [UAE gratuity calculator](https://paypilot.appgenie.in/uae-gratuity-calculator): end-of-service gratuity under Federal Decree-Law No. 33 of 2021 (21 days' basic wage per year for the first five years, 30 days after, capped at two years' wage).
+- [Budget calculator](https://paypilot.appgenie.in/budget-calculator)
+- [EMI calculator](https://paypilot.appgenie.in/emi-calculator)
+- [SMS expense tracker for iPhone](https://paypilot.appgenie.in/sms-expense-tracker-iphone)
+
+The calculators are available in English, Malayalam, Tamil, Hindi, Arabic, Bengali, Telugu and Kannada.
+
+## Guides
+- [Money guides](https://paypilot.appgenie.in/blog/): expense tracking in India and the UAE, Dubai salary budgets, UPI and bank SMS, subscriptions, credit cards, loans, NRI budgeting.
+
+## App
+- iPhone: https://apps.apple.com/us/app/paypilot-expense-tracker/id6818137668
+- FAQ: https://paypilot.appgenie.in/faq
+- Support: https://paypilot.appgenie.in/support
