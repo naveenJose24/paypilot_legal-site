@@ -20,13 +20,13 @@ CFG = json.loads((ROOT / "tool" / "i18n" / "config.json").read_text(encoding="ut
 BASE = CFG["base"]
 LANGS = {
     "en": ("en-IN", "en_IN", "English", "ltr", None),
-    "hi": ("hi-IN", "hi_IN", "हिन्दी", "ltr", "Noto Sans Devanagari"),
-    "ml": ("ml-IN", "ml_IN", "മലയാളം", "ltr", "Noto Sans Malayalam"),
-    "ta": ("ta-IN", "ta_IN", "தமிழ்", "ltr", "Noto Sans Tamil"),
-    "te": ("te-IN", "te_IN", "తెలుగు", "ltr", "Noto Sans Telugu"),
-    "kn": ("kn-IN", "kn_IN", "ಕನ್ನಡ", "ltr", "Noto Sans Kannada"),
-    "bn": ("bn-IN", "bn_IN", "বাংলা", "ltr", "Noto Sans Bengali"),
-    "ar": ("ar", "ar_AE", "العربية", "rtl", "Noto Sans Arabic"),
+    "hi": ("hi-IN", "hi_IN", "हिन्दी", "ltr", "Anek Devanagari"),
+    "ml": ("ml-IN", "ml_IN", "മലയാളം", "ltr", "Anek Malayalam"),
+    "ta": ("ta-IN", "ta_IN", "தமிழ்", "ltr", "Anek Tamil"),
+    "te": ("te-IN", "te_IN", "తెలుగు", "ltr", "Anek Telugu"),
+    "kn": ("kn-IN", "kn_IN", "ಕನ್ನಡ", "ltr", "Anek Kannada"),
+    "bn": ("bn-IN", "bn_IN", "বাংলা", "ltr", "Anek Bangla"),
+    "ar": ("ar", "ar_AE", "العربية", "rtl", "Cairo"),
 }
 ORDER = ["en", "hi", "ml", "ta", "te", "kn", "bn", "ar"]
 START, END = "<!-- i18n:start -->", "<!-- i18n:end -->"
