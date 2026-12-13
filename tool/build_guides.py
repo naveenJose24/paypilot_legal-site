@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guides_a import GUIDES_A  # noqa: E402
 from guides_b import GUIDES_B  # noqa: E402
 from guides_c import GUIDES_C, REDIRECTS  # noqa: E402
+from guides_d import GUIDES_D  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOG = ROOT / "blog"
@@ -21,7 +22,8 @@ BASE = "https://paypilot.appgenie.in"
 PUBLISHED = "2026-10-01"
 UPDATED = "2026-11-28"
 UPDATED_TEXT = "Updated 28 November 2026"
-GUIDES = GUIDES_A + GUIDES_B + GUIDES_C
+UPDATED_LATEST = "2026-12-13"
+GUIDES = GUIDES_A + GUIDES_B + GUIDES_C + GUIDES_D
 BY_SLUG = {g["slug"]: g for g in GUIDES}
 
 index_html = (BLOG / "index.html").read_text()
@@ -60,7 +62,7 @@ def article(g):
     related = "".join(card(BY_SLUG[s]) for s in g["related"])
     schema = [
         {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "image": [f"{BASE}/{img}"],
-         "datePublished": PUBLISHED, "dateModified": UPDATED, "author": {"@type": "Organization", "name": "PayPilot"},
+         "datePublished": g.get("published", PUBLISHED), "dateModified": g.get("updated", UPDATED), "author": {"@type": "Organization", "name": "PayPilot"},
          "publisher": {"@type": "Organization", "name": "AppGenie", "logo": {"@type": "ImageObject", "url": f"{BASE}/paypilot_logo.png"}},
          "articleSection": g["category"], "mainEntityOfPage": url},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -78,7 +80,7 @@ def article(g):
             f'<meta name="twitter:title" content="{t} — PayPilot"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{BASE}/{img}">'
             f'<title>{t} — PayPilot</title><link rel="stylesheet" href="../styles.css">{"".join(ld(s) for s in schema)}<script async src="/clarity.js"></script></head>\n')
     main = (f'<main class="page-shell"><article class="blog-article"><div class="blog-hero"><div><span class="eyebrow">{escape(g["category"])} · PayPilot money guide</span>'
-            f'<h1>{t}</h1><p class="lede">{escape(g["lede"])}</p><p class="meta">{UPDATED_TEXT} · By the PayPilot team</p></div>'
+            f'<h1>{t}</h1><p class="lede">{escape(g["lede"])}</p><p class="meta">{g.get('updated_text', UPDATED_TEXT)} · By the PayPilot team</p></div>'
             f'<img class="blog-art" src="../{img}" alt="Illustration for {t}" width="800" height="1417"></div>'
             f'<div class="blog-layout"><aside class="toc" aria-label="On this page"><strong>On this page</strong>{toc}</aside>'
             f'<div class="legal-content">{sections}<section id="faq"><h2>Frequently asked questions</h2><div class="faq-list">{faq}</div></section>'
@@ -127,8 +129,12 @@ def main():
     sm = (ROOT / "sitemap.xml").read_text()
     for old in REDIRECTS:
         sm = re.sub(rf"<url><loc>{re.escape(BASE)}/blog/{old}</loc>.*?</url>", "", sm)
+    for g in GUIDES:  # add new guides
+        loc = f"<loc>{BASE}/blog/{g['slug']}</loc>"
+        if loc not in sm:
+            sm = sm.replace("</urlset>", f"<url>{loc}<lastmod>{g.get('updated', UPDATED)}</lastmod></url>\n</urlset>", 1)
     for slug in list(BY_SLUG) + [""]:
-        sm = re.sub(rf"(<url><loc>{re.escape(BASE)}/blog/{slug}</loc><lastmod>)[^<]*", rf"\g<1>{UPDATED}", sm)
+        sm = re.sub(rf"(<url><loc>{re.escape(BASE)}/blog/{slug}</loc><lastmod>)[^<]*", rf"\g<1>{BY_SLUG[slug].get('updated', UPDATED) if slug else UPDATED_LATEST}", sm)
     (ROOT / "sitemap.xml").write_text(sm)
     print(f"built {len(GUIDES)} guides, removed {removed}, {len(REDIRECTS)} redirects")
 

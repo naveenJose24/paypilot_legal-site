@@ -94,6 +94,29 @@ def relink(s, depth_prefix="../"):
     return re.sub(r'\b(href|src)=(["\'])([^"\']*)\2', fix, s)
 
 
+def relink_abs(s, slug):
+    """For pages in a subfolder (blog/x): make every relative link root-absolute."""
+    import posixpath
+    base = "/" + slug.rsplit("/", 1)[0] + "/"
+    def fix(m):
+        attr, q, v = m.group(1), m.group(2), m.group(3)
+        if re.match(r"(https?:|mailto:|tel:|#|/|data:|javascript:)", v) or not v:
+            return m.group(0)
+        path, _, frag = v.partition("#")
+        absv = posixpath.normpath(posixpath.join(base, path)) + ("/" if path.endswith("/") and path != "" else "")
+        if path in ("", "./"):
+            absv = base
+        return f"{attr}={q}{absv}{'#' + frag if frag else ''}{q}"
+    return re.sub(r'\b(href|src)=(["\'])([^"\']*)\2', fix, s)
+
+
+def hero_insert(s, html_):
+    for marker in [CFG["hero_open"]] + CFG.get("hero_open_alt", []):
+        if marker in s:
+            return s.replace(marker, marker + html_, 1)
+    raise SystemExit("no hero marker")
+
+
 def translate(s, m):
     """Replace exact matches only: whole text nodes, attribute values, JSON-LD strings, JS message literals."""
     used = set()
@@ -159,7 +182,8 @@ def build_page(tr, lang, slug):
         raise SystemExit(f"[{lang}/{slug}] not found in page: {missing[:5]}")
     hreflang, og, _, d, font = LANGS[lang]
     s = re.sub(r"<html[^>]*>", f'<html lang="{hreflang}" dir="{d}">', s, count=1)
-    s = relink(s)
+    sub = "/" in slug
+    s = relink_abs(s, slug) if sub else relink(s)
     s = s.replace(f'href="{url("en", slug)}"', f'href="{url(lang, slug)}"')  # canonical + og:url
     s = s.replace(f'content="{url("en", slug)}"', f'content="{url(lang, slug)}"')
     s = s.replace(f'"url": "{url("en", slug)}"', f'"url": "{url(lang, slug)}"').replace(f'"url":"{url("en", slug)}"', f'"url":"{url(lang, slug)}"')
@@ -170,9 +194,9 @@ def build_page(tr, lang, slug):
     s = s.replace("</head>", fonts + "</head>", 1)
     s = re.sub(r'("@type":\s*"(?:WebApplication|FAQPage|WebPage|Article)")', lambda mm: mm.group(1) + f', "inLanguage": "{hreflang}"', s)
     s = re.sub(re.escape(START) + r".*?" + re.escape(END), "", s, flags=re.S)
-    s = s.replace(CFG["hero_open"], CFG["hero_open"] + START + switcher(tr, slug, lang, "../") + END, 1)
+    s = hero_insert(s, START + switcher(tr, slug, lang, "/" if sub else "../") + END)
     # other translated tools in the same language, replacing the English "more tools" block
-    if CFG.get("more_marker") and CFG["more_marker"] in s:
+    if not sub and CFG.get("more_marker") and CFG["more_marker"] in s:
         a = s.index(CFG["more_marker"]); b = s.index(CFG["more_end"], a)
         links = "".join(f'<a class="card card-link" href="{x}"><h3>{html.escape(tr[lang][x].get("__name__", x))}</h3></a>' for x in CFG["pages"] if x != slug and x in tr[lang])
         more = tr[lang].get("__more__", "")
@@ -184,12 +208,12 @@ def patch_english(tr, slug):
     p = ROOT / f"{slug}.html"
     s = p.read_text(encoding="utf-8")
     s = re.sub(r'<link rel="alternate" hreflang=[^>]+>', "", s)
-    s = re.sub(r"<html lang=\"en\"", '<html lang="en-IN"', s, count=1)
+    s = re.sub(r'<html lang="en"', '<html lang="en-IN"', s, count=1)
     if len(available(tr, slug)) > 1:
         s = re.sub(r'(<link rel="canonical"[^>]*>)', lambda m: m.group(1) + alt_links(tr, slug), s, count=1)
     s = re.sub(re.escape(START) + r".*?" + re.escape(END), "", s, flags=re.S)
     if len(available(tr, slug)) > 1:
-        s = s.replace(CFG["hero_open"], CFG["hero_open"] + START + switcher(tr, slug, "en", "") + END, 1)
+        s = hero_insert(s, START + switcher(tr, slug, "en", "/" if "/" in slug else "") + END)
     p.write_text(s, encoding="utf-8")
 
 
@@ -223,6 +247,12 @@ def load():
             spec = importlib.util.spec_from_file_location(f"i18n_{l}", f)
             mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
             tr[l] = mod.TR
+    for f in sorted((ROOT / "tool" / "i18n" / "blog").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for l in ORDER[1:]:
+            if l in d:
+                assert len(d[l]) == len(d["en"]), (f.name, l, len(d[l]), len(d["en"]))
+                tr.setdefault(l, {})[d["slug"]] = {"__name__": d["__name__"][l], **dict(zip(d["en"], d[l]))}
     return tr
 
 
@@ -233,6 +263,7 @@ def build():
         (ROOT / l).mkdir(exist_ok=True)
         for slug in CFG["pages"]:
             if slug in tr[l]:
+                (ROOT / l / f"{slug}.html").parent.mkdir(parents=True, exist_ok=True)
                 (ROOT / l / f"{slug}.html").write_text(build_page(tr, l, slug), encoding="utf-8"); n += 1
     for slug in CFG["pages"]:
         patch_english(tr, slug)
