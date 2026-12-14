@@ -81,7 +81,7 @@ def article(g):
             f'<title>{t} — PayPilot</title><link rel="stylesheet" href="../styles.css">{"".join(ld(s) for s in schema)}<script async src="/clarity.js"></script></head>\n')
     main = (f'<main class="page-shell"><article class="blog-article"><div class="blog-hero"><div><span class="eyebrow">{escape(g["category"])} · PayPilot money guide</span>'
             f'<h1>{t}</h1><p class="lede">{escape(g["lede"])}</p><p class="meta">{g.get('updated_text', UPDATED_TEXT)} · By the PayPilot team</p></div>'
-            f'<img class="blog-art" src="../{img}" alt="Illustration for {t}" width="800" height="1417"></div>'
+            f'<img class="blog-art" src="../{img}" alt="Illustration for {t}" width="1536" height="1024"></div>'
             f'<div class="blog-layout"><aside class="toc" aria-label="On this page"><strong>On this page</strong>{toc}</aside>'
             f'<div class="legal-content">{sections}<section id="faq"><h2>Frequently asked questions</h2><div class="faq-list">{faq}</div></section>'
             '<section><div class="callout warning"><p><strong>Important:</strong> PayPilot is a tracking and organisation tool, not a bank, lender, tax adviser or investment adviser. '
@@ -112,7 +112,7 @@ def main():
     # blog index cards
     cards = "".join(
         f'<a class="card card-link blog-card" data-category="{tags(g)}" href="{g["slug"]}"><img src="../{image(g["slug"])}" alt="Illustration for {escape(g["title"])}" '
-        f'width="800" height="1417" loading="lazy"><span class="eyebrow">{escape(g["category"])}</span><h2>{escape(g["title"])}</h2><p>{escape(g["desc"])}</p>'
+        f'width="1536" height="1024" loading="lazy"><span class="eyebrow">{escape(g["category"])}</span><h2>{escape(g["title"])}</h2><p>{escape(g["desc"])}</p>'
         f'<span class="read-more">Read guide →</span></a>' for g in GUIDES)
     idx = (BLOG / "index.html").read_text()
     idx, n = re.subn(r'(<div class="blog-grid">).*?(</div></section>)', lambda m: m.group(1) + cards + m.group(2), idx, count=1, flags=re.S)
