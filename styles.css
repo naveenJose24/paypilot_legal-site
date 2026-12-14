@@ -262,3 +262,5 @@ html:not([lang^="en"]) .eyebrow { letter-spacing: .02em; text-transform: none; }
 html[dir="rtl"] .legal-content ul, html[dir="rtl"] .legal-content ol { padding-left: 0; padding-right: 22px; }
 /* Indic and Arabic scripts: tight Latin tracking breaks joined letters */
 html:not([lang^="en"]) h1, html:not([lang^="en"]) h2, html:not([lang^="en"]) h3 { letter-spacing: 0; line-height: 1.3; }
+
+.footer-bottom a img{height:40px!important;width:auto!important;max-width:none!important;max-height:none!important;margin:10px 8px 0 0!important}
